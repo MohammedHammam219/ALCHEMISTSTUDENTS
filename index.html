@@ -12465,8 +12465,8 @@ if(!db?.groups?.length){const id=uid();db={cur:id,tp:'01123241950',groups:[{id,n
 let tt;const toast=t=>{($('dlg').open?$('dlg'):document.body).appendChild($('toast'));$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)};
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('⚠️ المتصفح لا يحفظ البيانات، احفظ نسخة احتياطية')}};
 let undoStack=[],snap=null;
-const save=()=>{db.updated=Date.now();if(snap){undoStack.push(snap);if(undoStack.length>15)undoStack.shift()}snap=JSON.stringify(db);store();writeFolder();if($('undo'))$('undo').disabled=!undoStack.length};
-function undo(){if(!undoStack.length)return toast('لا يوجد ما يمكن التراجع عنه');db=JSON.parse(undoStack.pop());snap=JSON.stringify(db);db.updated=Date.now();store();writeFolder();$('undo').disabled=!undoStack.length;render();toast('↩️ تم التراجع')}
+const save=()=>{db.updated=Date.now();if(snap){undoStack.push(snap);if(undoStack.length>15)undoStack.shift()}snap=JSON.stringify(db);store();writeFolder();queueSync();if($('undo'))$('undo').disabled=!undoStack.length};
+function undo(){if(!undoStack.length)return toast('لا يوجد ما يمكن التراجع عنه');db=JSON.parse(undoStack.pop());snap=JSON.stringify(db);db.updated=Date.now();store();writeFolder();queueSync();$('undo').disabled=!undoStack.length;render();toast('↩️ تم التراجع')}
 const G=()=>db.groups.find(g=>g.id==db.cur)||db.groups[0];
 const date=()=>$('date').value||today(),month=()=>$('month').value||today().slice(0,7);
 const sess=()=>G().sessions[date()]||{exam:'',max:'',rec:{}};
@@ -12516,8 +12516,8 @@ function profile(id){const st=find(id),o=stats(st);const ex=o.list.filter(([,s,r
 modal(`<div class="top">${avatar(st)}<h2 class="grow">${esc(st.name)}</h2></div><div class="row"><label>📷 إضافة / تغيير صورة الطالب<input type="file" id="photo" accept="image/*"></label>${st.photo?'<button class="bad" id="nophoto">حذف الصورة</button>':''}</div><div class="stats"><div class="stat"><b>${o.p+o.t}</b><small>حضور</small></div><div class="stat"><b>${o.a}</b><small>غياب</small></div><div class="stat"><b>${o.avg??'—'}${o.avg!=null?'%':''}</b><small>متوسط</small></div><div class="stat"><b>${o.pts}</b><small>نقطة</small></div></div>
 <h2>مستوى الامتحانات</h2><div class="chart">${ex.map(([d,s,r])=>{const v=Math.round(r.g/s.max*100);return `<div class="bar">${v}%<div style="height:${Math.max(2,Math.min(v,100))}px"></div>${d.slice(5)}</div>`}).join('')||'لا توجد درجات بعد'}</div>
 <h2>سجل الحصص</h2>${o.list.slice().reverse().map(([d,s,r])=>`<div class="rank"><span class="grow">${d}</span><span>${ATT[r.att]||'—'}</span><span>واجب: ${HW[r.hw]||'—'}</span><span>${has(r.g)?esc(r.g)+'/'+esc(s.max):''}</span></div>`).join('')||'<p>لا يوجد</p>'}
-${lateBox(st)}${examBox(st)}<h2>الواجبات غير المكتملة</h2>${hwBox(st)}<h2>ملاحظات</h2><textarea id="note" rows="3">${esc(st.note)}</textarea><label style="flex-direction:row;align-items:center"><input type="checkbox" id="nir" ${st.noteInReport?'checked':''}> أظهر الملاحظة في تقرير ولي الأمر</label>
-<div class="row"><label>نقل إلى مجموعة<select id="mv"><option value="">— اختر —</option>${db.groups.filter(g=>g!=G()).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select></label><button data-a="move" data-id="${id}">نقل الطالب</button></div><p class="row"><button class="gold" data-a="bonus" data-id="${id}" data-v="5">⭐ +5 نقاط</button><button data-a="bonus" data-id="${id}" data-v="-5">−5</button><button class="wa" data-a="report" data-id="${id}">تقرير واتس</button><button class="pri" data-a="cert" data-id="${id}">🎓 شهادة</button><button class="gold" data-a="qr" data-id="${id}">🔳 كارت QR</button><button data-a="editS" data-id="${id}">تعديل</button><button class="bad" data-a="delS" data-id="${id}">حذف</button></p>`);
+${lateBox(st)}${examBox(st)}<h2>الواجبات غير المكتملة</h2>${hwBox(st)}<h2>ملاحظات</h2><textarea id="note" rows="3">${esc(st.note)}</textarea><label style="flex-direction:row;align-items:center"><input type="checkbox" id="nir" ${st.noteInReport?'checked':''}> أظهر الملاحظة في تقرير وتطبيق ولي الأمر</label>
+<div class="row"><label>نقل إلى مجموعة<select id="mv"><option value="">— اختر —</option>${db.groups.filter(g=>g!=G()).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select></label><button data-a="move" data-id="${id}">نقل الطالب</button></div><p class="row"><button class="gold" data-a="bonus" data-id="${id}" data-v="5">⭐ +5 نقاط</button><button data-a="bonus" data-id="${id}" data-v="-5">−5</button><button class="wa" data-a="report" data-id="${id}">تقرير واتس</button><button class="pri" data-a="cert" data-id="${id}">🎓 شهادة</button><button class="gold" data-a="qr" data-id="${id}">🔳 كارت QR</button><button class="pri" data-a="parent" data-id="${id}">👨‍👩‍👦 كارت ولي الأمر</button><button data-a="editS" data-id="${id}">تعديل</button><button class="bad" data-a="delS" data-id="${id}">حذف</button></p>`);
 $('photo').onchange=e=>e.target.files[0]&&setPhoto(st,e.target.files[0]);if($('nophoto'))$('nophoto').onclick=()=>{delete st.photo;save();profile(id)};
 $('note').onchange=e=>{st.note=e.target.value;save()};$('nir').onchange=e=>{st.noteInReport=e.target.checked;save()}}
 
@@ -12644,7 +12644,7 @@ return `<div class="card"><h2>🏆 لوحة أوائل ${esc(G().name)} ${m}</h2
 ${examView()}<div class="card row np">${scopeSel()}<button class="pri" data-a="print">طباعة اللوحة</button></div><div class="card np"><small>النقاط: حضور 5، تأخير 3، واجب تم 5، ناقص 2، والامتحان حتى 10، بالإضافة لنقاط المشاركة من ملف الطالب.</small></div>`},
 msgs(){return `<div class="card row">${scopeSel()}<button class="wa" data-a="all">تقارير الجميع</button><button class="wa" data-a="absent">غياب اليوم المختار</button><button class="wa" data-a="feeMsg">تذكير المصروفات</button></div>
 <div class="grid">${list(G().students.map(x=>`<div class="st">${head(x,`<button class="wa" data-a="report" data-id="${x.id}">تقرير</button>`)}</div>`).join(''))}</div>`},
-set(){return `<div class="card np"><h2>📁 الحفظ على الجهاز</h2><button class="gold" data-a="folder">${folderLabel()}</button> <b id="fst">${esc(fmsg)}</b></div>
+set(){return cloudCard()+`<div class="card np"><h2>📁 الحفظ على الجهاز</h2><button class="gold" data-a="folder">${folderLabel()}</button> <b id="fst">${esc(fmsg)}</b></div>
 <div class="card np"><h2>النسخ والتصدير</h2><div class="row"><button class="pri" data-a="backup">حفظ نسخة احتياطية</button><button data-a="excel">تنزيل Excel</button><label>استرجاع نسخة<input type="file" id="rs" accept=".json,application/json"></label></div><p><small>الموبايل والتابلت لا يتزامنان مع اللاب تلقائيًا: انقل البيانات بالنسخة الاحتياطية.</small></p></div>
 <div class="card np"><h2>المجموعات</h2><div class="row"><button data-a="addG">+ مجموعة</button><button data-a="renG">تعديل الاسم</button><button class="bad" data-a="delG">حذف المجموعة</button></div></div>
 <div class="card np"><h2>إعدادات</h2><div class="row"><label>رقم الأستاذ في الرسائل<input id="tp" type="tel" value="${esc(db.tp)}"></label><button data-a="pin">${db.pin?'تغيير / إلغاء كلمة السر':'🔒 وضع كلمة سر'}</button></div><small>كلمة السر تمنع الفضول فقط، ولا تشفر ملفات البيانات.</small></div>
@@ -12664,7 +12664,7 @@ from.students=from.students.filter(x=>x!=st);to.students.push(st)}
 const scopeSel=()=>`<label>الفترة<select id="scope"><option value="m">الشهر المختار</option><option value="all"${scope=='all'?' selected':''}>كل الحصص</option></select></label>`;
 function studentCards(){return list(G().students.filter(match).map(x=>`<div class="st">${head(x,`<button class="pri" data-a="profile" data-id="${x.id}">الملف</button>`)}${caseSel(x)}${hwBox(x)}<div>${alerts(x).map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`).join(''))}
 function codes(){const all=db.groups.flatMap(g=>g.students);let n=Math.max(db.seq||1000,...all.map(s=>+s.code||0)),changed=false;const used=new Set();
-all.forEach(s=>{if(!s.code||used.has(s.code)){s.code=++n;changed=true}used.add(s.code)});if(changed||db.seq!=n){db.seq=n;store()}}
+all.forEach(s=>{if(!s.pkey){s.pkey=newKey();changed=true}if(!s.code||used.has(s.code)){s.code=++n;changed=true}used.add(s.code)});if(changed||db.seq!=n){db.seq=n;store()}}
 function render(){if(!G())return;migrate();codes();if(!snap)snap=JSON.stringify(db);$('grp').innerHTML=db.groups.map(x=>`<option value="${x.id}"${x.id==G().id?' selected':''}>${esc(x.name)}</option>`).join('');
 $('view').innerHTML=`<div class="${render.last==tab?'':'view'}">${VIEWS[tab]()}</div>`;render.last=tab;
 $('nav').innerHTML=TABS.map(([k,i,t])=>`<button class="${k==tab?'on':''}" data-a="go" data-v="${k}"><span>${i}</span>${t}</button>`).join('')}
@@ -12788,7 +12788,59 @@ return zip([['[Content_Types].xml',`<Types xmlns="http://schemas.openxmlformats.
 ['xl/_rels/workbook.xml.rels',`<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${R}/worksheet" Target="worksheets/sheet3.xml"/><Relationship Id="rId4" Type="${R}/worksheet" Target="worksheets/sheet4.xml"/></Relationships>`],
 ['xl/worksheets/sheet1.xml',sheet(st)],['xl/worksheets/sheet2.xml',sheet(log)],['xl/worksheets/sheet3.xml',sheet(fees)],['xl/worksheets/sheet4.xml',sheet(bsheet)]])}
 
-$('date').value=today();$('month').value=today().slice(0,7);render();
+const FB={apiKey:"AIzaSyCE9GxwLW0cnYmSJTPL36Yqf-hsHTliD4U",authDomain:"alchemist-c4fd5.firebaseapp.com",projectId:"alchemist-c4fd5",storageBucket:"alchemist-c4fd5.firebasestorage.app",messagingSenderId:"785773859038",appId:"1:785773859038:web:1fcd702b26dcf2de42724f"};
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const loadScript=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('offline'))};document.head.appendChild(s)});
+/* مزامنة تطبيق ولي الأمر */
+const PARENT_URL='https://mohammedhammam219.github.io/alchemist/parent.html';
+const SENT='alchemist_cloud_sent';
+let fbUser=null,fbReady=null,cloudMsg='غير مفعلة: سجل الدخول',syncT=null,syncing=false,again=false;
+const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n%31]).join('');
+const pretty=k=>k.match(/.{1,4}/g).join('-');
+const cstat=t=>{cloudMsg=t;if($('cst'))$('cst').textContent=t};
+function cloudInit(){return fbReady||(fbReady=(async()=>{for(const m of['app','auth','firestore'])await loadScript(SDK+m+'-compat.js');firebase.initializeApp(FB);
+await new Promise(ok=>firebase.auth().onAuthStateChanged(u=>{fbUser=u;cstat(u?'✔ متصل: '+u.email:'غير مفعلة: سجل الدخول');if(u){localStorage.setItem('alchemist_cloud_on','1');queueSync()}if(tab=='set'&&!$('dlg').open&&!document.activeElement?.matches('input,textarea'))render();ok()}))})().catch(e=>{fbReady=null;throw e}))}
+/* لا تُرفع أرقام الهواتف ولا الصور ولا المصروفات ولا خانة الحالة */
+function parentDoc(st,g){const sessions=Object.keys(g.sessions).sort().map(d=>{const s=g.sessions[d],r=s.rec[st.id];if(!r||!(r.att||r.hw||has(r.g)))return null;
+return {d,att:r.att||'',hw:r.hw||'',at:r.at||'',late:r.late||0,g:has(r.g)?String(r.g):'',exam:String((r.max?r.exam:s.exam)||''),max:String((r.max||s.max)||''),makeup:r.makeup||''}}).filter(Boolean);
+return {name:st.name,group:g.name,note:st.noteInReport?String(st.note||''):'',slots:(g.slots||[]).map(x=>({day:x.day,time:x.time,place:x.place||''})),sessions}}
+function queueSync(){if(!fbUser)return;clearTimeout(syncT);syncT=setTimeout(syncNow,2500)}
+async function syncNow(){if(!fbUser)return;if(!navigator.onLine)return cstat('⏳ لا يوجد نت، سيتم الرفع عند عودته');if(syncing){again=true;return}syncing=true;
+try{codes();const col=firebase.firestore().collection('parents');let sent={};try{sent=JSON.parse(localStorage.getItem(SENT))||{}}catch(e){}
+const live={};db.groups.forEach(g=>g.students.forEach(st=>live[st.pkey]=parentDoc(st,g)));
+const keep=()=>localStorage.setItem(SENT,JSON.stringify(sent));let n=0;cstat('⏳ جاري الرفع...');
+for(const[k,doc]of Object.entries(live)){const h=hash(JSON.stringify(doc));if(sent[k]===h)continue;await col.doc(k).set({...doc,updated:Date.now()});sent[k]=h;n++;keep()}
+for(const k of Object.keys(sent))if(!live[k]){await col.doc(k).delete();delete sent[k];keep()}
+cstat('✔ تمت المزامنة '+new Date().toLocaleTimeString('ar-EG')+(n?' ('+n+' طالب)':''))}
+catch(e){cstat(e.code=='permission-denied'?'⚠️ مرفوض: انشر قواعد الحماية في Firebase':'⚠️ تعذر الرفع ('+(e.code||e.message)+')')}
+finally{syncing=false;if(again){again=false;queueSync()}}}
+const rules=()=>`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /parents/{key} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update, delete: if request.auth != null && request.auth.uid == "${fbUser.uid}";
+    }
+  }
+}`;
+const cloudCard=()=>`<div class="card np"><h2>👨‍👩‍👦 تطبيق أولياء الأمور</h2><p><b id="cst">${esc(cloudMsg)}</b></p>${fbUser?`<div class="row"><button class="pri" data-a="syncNow">مزامنة الآن</button><button class="wa" data-a="sendLinks">إرسال الأكواد لأولياء الأمور</button><button data-a="logout">تسجيل خروج</button></div><details><summary>قواعد الحماية (تُنشر مرة واحدة)</summary><textarea id="rulesTxt" rows="12" dir="ltr" readonly>${esc(rules())}</textarea><button data-a="copyRules">نسخ القواعد</button></details>`:`<div class="row"><label>الإيميل<input id="em" type="email" autocomplete="username" dir="ltr"></label><label>كلمة السر<input id="pw" type="password" autocomplete="current-password" dir="ltr"></label><button class="pri" data-a="login">دخول</button></div>`}<small>فعّل المزامنة على جهاز واحد فقط، وهو الذي تسجل عليه.</small></div>`;
+const parentLink=st=>PARENT_URL+'#k='+st.pkey;
+const linkMsg=st=>hello(st)+`يمكنكم متابعة مستوى ابنكم/ابنتكم من هذا الرابط:\n${parentLink(st)}\nالكود السري: ${pretty(st.pkey)}\nبرجاء عدم مشاركته مع أحد.`+sign();
+function parentCard(id){codes();const st=find(id),q=qrcode(0,'M');q.addData(parentLink(st));q.make();const src=q.createDataURL(5,10);
+modal(`<h2>كارت ولي أمر ${esc(st.name)}</h2><div class="qr"><img id="pimg" src="${src}" style="width:220px;height:220px" alt="QR"><p dir="ltr"><b>${pretty(st.pkey)}</b></p></div><p class="row"><button class="wa" data-a="sendLink" data-id="${esc(id)}">إرسال بالواتس</button><button class="gold" id="pp">طباعة</button><button class="bad" data-a="rekey" data-id="${esc(id)}">تغيير الكود</button></p>`);
+$('pp').onclick=()=>printHtml(`<div style="text-align:center;border:2px dashed #000;width:7cm;padding:8px"><b>متابعة ولي الأمر - سلسلة الخيميائي</b><br><img src="${src}" style="width:5cm"><br>${esc(st.name)}<br><b dir="ltr">${pretty(st.pkey)}</b></div>`,'body{font-family:Tahoma}')}
+Object.assign(ACT,{
+async login(){const e=$('em').value.trim(),p=$('pw').value;if(!e||!p)return toast('اكتب الإيميل وكلمة السر');cstat('⏳ جاري الدخول...');
+try{await cloudInit();await firebase.auth().signInWithEmailAndPassword(e,p)}catch(x){cstat(x.message=='offline'?'⚠️ تحتاج إنترنت للدخول أول مرة':'⚠️ تعذر الدخول ('+(x.code||x.message)+')')}},
+async logout(){await firebase.auth().signOut();localStorage.removeItem('alchemist_cloud_on')},
+syncNow(){localStorage.removeItem(SENT);syncNow()},
+copyRules(){$('rulesTxt').select();(navigator.clipboard?navigator.clipboard.writeText($('rulesTxt').value):Promise.reject()).then(()=>toast('تم النسخ'),()=>{document.execCommand('copy');toast('تم النسخ')})},
+parent:d=>parentCard(d.id),sendLink:d=>send([find(d.id)],linkMsg),sendLinks(){codes();send(G().students,linkMsg)},
+rekey(d){if(!confirm('سيتوقف الكود القديم بعد المزامنة. متابعة؟'))return;find(d.id).pkey=newKey();save();parentCard(d.id)}});
+const bootCloud=()=>{if(localStorage.getItem('alchemist_cloud_on'))cloudInit().then(queueSync).catch(()=>cstat('⏳ لا يوجد نت، سيتم الرفع عند عودته'))};
+addEventListener('online',bootCloud);
+$('date').value=today();$('month').value=today().slice(0,7);render();bootCloud();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>toast('✔ الشيت جاهز للعمل بدون إنترنت')).catch(()=>{});navigator.storage?.persist?.()}
 if(broken)toast('⚠️ تعذر قراءة البيانات المحفوظة، استرجع نسخة احتياطية');
 autoClose();setInterval(autoClose,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoClose()});
