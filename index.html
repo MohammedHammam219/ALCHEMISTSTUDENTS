@@ -12499,8 +12499,8 @@ const sign=()=>`\n\nأ/ محمد عادل – سلسلة الخيميائي\n${d
 const hello=s=>`السلام عليكم ورحمة الله\nولي أمر الطالب/ة: ${s.name}\n`;
 let scope='m';
 function report(st){const m=scope=='m'?month():'',o=stats(st,m);
-const lines=o.list.map(([d,s,r])=>`📅 ${d}: ${ATT[r.att]||'—'}${r.makeup?' (حصة تعويضية)':''} | الواجب: ${HW[r.hw]||'—'}`+(has(r.g)?` | ${s.exam||'امتحان'}: ${r.g}${s.max?' من '+s.max:''}`:''));
-return hello(st)+`تقرير المتابعة – ${G().name}${m?' – شهر '+m:''}\n\n${lines.join('\n')||'لا توجد بيانات مسجلة بعد'}\n\nالإجمالي: حضور ${o.p} | تأخير ${o.t} | غياب ${o.a}`+(o.hn?`\nالواجب: تم ${o.hy} من ${o.hn}`:'')+(o.avg!=null?`\nمتوسط الامتحانات: ${o.avg}%`:'')+`\nنقاط الخيميائي: ${o.pts} ⭐`+(st.note&&st.noteInReport?`\nملاحظة: ${st.note}`:'')+sign()}
+const lines=o.list.map(([d,s,r])=>`📅 ${dayName(d)} ${d}: ${ATT[r.att]||'—'}${r.att=='t'&&r.at?' (حضر '+time12(r.at)+')':''}${r.makeup?' (حصة تعويضية)':''} | الواجب: ${HW[r.hw]||'—'}`+(has(r.g)?` | ${s.exam||'امتحان'}: ${r.g}${s.max?' من '+s.max:''}`:''));
+return hello(st)+`تقرير المتابعة – ${G().name}${m?' – شهر '+m:''}\n\n${lines.join('\n')||'لا توجد بيانات مسجلة بعد'}\n\nالإجمالي: حضور ${o.p} | تأخير ${o.t} | غياب ${o.a}`+(o.hn?`\nالواجب: تم ${o.hy} من ${o.hn}`:'')+(missed(st,m).length?'\nواجبات غير مكتملة:\n'+missed(st,m).map(([d,,r])=>`- ${dayName(d)} ${d}: ${HW[r.hw]}`).join('\n'):'')+(o.avg!=null?`\nمتوسط الامتحانات: ${o.avg}%`:'')+`\nنقاط الخيميائي: ${o.pts} ⭐`+(st.note&&st.noteInReport?`\nملاحظة: ${st.note}`:'')+sign()}
 
 /* نافذة */
 let stream=null;
@@ -12516,7 +12516,7 @@ function profile(id){const st=find(id),o=stats(st);const ex=o.list.filter(([,s,r
 modal(`<div class="top">${avatar(st)}<h2 class="grow">${esc(st.name)}</h2></div><div class="row"><label>📷 إضافة / تغيير صورة الطالب<input type="file" id="photo" accept="image/*"></label>${st.photo?'<button class="bad" id="nophoto">حذف الصورة</button>':''}</div><div class="stats"><div class="stat"><b>${o.p+o.t}</b><small>حضور</small></div><div class="stat"><b>${o.a}</b><small>غياب</small></div><div class="stat"><b>${o.avg??'—'}${o.avg!=null?'%':''}</b><small>متوسط</small></div><div class="stat"><b>${o.pts}</b><small>نقطة</small></div></div>
 <h2>مستوى الامتحانات</h2><div class="chart">${ex.map(([d,s,r])=>{const v=Math.round(r.g/s.max*100);return `<div class="bar">${v}%<div style="height:${Math.max(2,Math.min(v,100))}px"></div>${d.slice(5)}</div>`}).join('')||'لا توجد درجات بعد'}</div>
 <h2>سجل الحصص</h2>${o.list.slice().reverse().map(([d,s,r])=>`<div class="rank"><span class="grow">${d}</span><span>${ATT[r.att]||'—'}</span><span>واجب: ${HW[r.hw]||'—'}</span><span>${has(r.g)?esc(r.g)+'/'+esc(s.max):''}</span></div>`).join('')||'<p>لا يوجد</p>'}
-<h2>ملاحظات</h2><textarea id="note" rows="3">${esc(st.note)}</textarea><label style="flex-direction:row;align-items:center"><input type="checkbox" id="nir" ${st.noteInReport?'checked':''}> أظهر الملاحظة في تقرير ولي الأمر</label>
+${lateBox(st)}${examBox(st)}<h2>الواجبات غير المكتملة</h2>${hwBox(st)}<h2>ملاحظات</h2><textarea id="note" rows="3">${esc(st.note)}</textarea><label style="flex-direction:row;align-items:center"><input type="checkbox" id="nir" ${st.noteInReport?'checked':''}> أظهر الملاحظة في تقرير ولي الأمر</label>
 <div class="row"><label>نقل إلى مجموعة<select id="mv"><option value="">— اختر —</option>${db.groups.filter(g=>g!=G()).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select></label><button data-a="move" data-id="${id}">نقل الطالب</button></div><p class="row"><button class="gold" data-a="bonus" data-id="${id}" data-v="5">⭐ +5 نقاط</button><button data-a="bonus" data-id="${id}" data-v="-5">−5</button><button class="wa" data-a="report" data-id="${id}">تقرير واتس</button><button class="pri" data-a="cert" data-id="${id}">🎓 شهادة</button><button class="gold" data-a="qr" data-id="${id}">🔳 كارت QR</button><button data-a="editS" data-id="${id}">تعديل</button><button class="bad" data-a="delS" data-id="${id}">حذف</button></p>`);
 $('photo').onchange=e=>e.target.files[0]&&setPhoto(st,e.target.files[0]);if($('nophoto'))$('nophoto').onclick=()=>{delete st.photo;save();profile(id)};
 $('note').onchange=e=>{st.note=e.target.value;save()};$('nir').onchange=e=>{st.noteInReport=e.target.checked;save()}}
@@ -12538,13 +12538,34 @@ function qrImg(id){codes();const q=qrcode(0,'M');q.addData(String(find(id).code)
 const picked=new Set(),selected=()=>G().students.filter(s=>picked.has(s.id));
 const qrCard1=s=>`<div class="qr"><b>سلسلة الخيميائي</b><br><img src="${qrImg(s.id)}" alt="QR"><br>${esc(s.name)}<br><b>كود ${+s.code}</b></div>`;
 const printCards=list=>printHtml(`<div class="cards">${list.map(qrCard1).join('')}</div>`,'body{font-family:Tahoma}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.qr{text-align:center;border:2px dashed #000;padding:8px;break-inside:avoid;overflow-wrap:anywhere}img{width:130px;max-width:100%}');
+const LATE=15,CLOSE=120;
+const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function stamp1(r,gt){r.at=hhmm();r.late=gt.late}
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const slotsOn=(g,d)=>(g.slots||[]).filter(x=>x.day==new Date(d+'T12:00').getDay()).sort((a,b)=>a.time.localeCompare(b.time));
+function gate(){const g=G(),d=today(),list=slotsOn(g,d);
+if(!(g.slots||[]).length)return {err:'⚠️ حدد ميعاد «'+g.name+'» أولاً من الجدول بالرئيسية'};
+if(!list.length)return {err:'⛔ اليوم ليس يوم حصة «'+g.name+'»'};
+const ses=g.sessions[d];if(ses?.closed)return {err:'🔒 الحصة مقفولة'};
+const slot=list.find(x=>nowMin()<mins(x.time)+CLOSE)||(ses?.reopened?list[list.length-1]:null);
+if(!slot)return {err:'🔒 انتهى وقت التسجيل (ساعتان من بداية الحصة)'};
+return {late:Math.max(0,nowMin()-mins(slot.time))}}
+/* قفل تلقائي: فقط للحصص التي سُجل فيها حضور، حتى لا تُحسب الإجازة غيابًا */
+function autoClose(){if(!db.autoFrom){db.autoFrom=today();store()}let n=0;const d0=today();
+db.groups.forEach(g=>Object.entries(g.sessions).forEach(([d,ses])=>{if(d<db.autoFrom||d>d0||ses.closed||ses.reopened)return;const list=slotsOn(g,d);if(!list.length)return;
+if(d==d0&&nowMin()<mins(list[list.length-1].time)+CLOSE)return;if(!g.students.some(x=>['p','t'].includes(ses.rec[x.id]?.att)))return;
+g.students.forEach(x=>{const r=ses.rec[x.id]||(ses.rec[x.id]={});if(!r.att)r.att='a'});ses.closed=true;n++}));
+if(n){save();if(!$('dlg').open&&!document.activeElement?.matches('input,textarea,select'))render();toast('🔒 تم قفل الحصة تلقائيًا وتسجيل الغياب')}}
 function mark(text){codes();const t=latin(text).trim();if(!t)return;
+const gt=gate();if(gt.err)return toast(gt.err);if($('date').value!=today()){$('date').value=today();$('month').value=today().slice(0,7)}
+const isLate=gt.late>LATE;
 const is=x=>t.startsWith('ALC:')?x.id==t.slice(4):String(x.code)===t;const st=G().students.find(is);
 if(!st){const g=db.groups.find(g=>g.students.some(is));if(!g)return toast('⚠️ كود غير معروف');const o=g.students.find(is),d=date();
 const old=g.sessions[d]?.rec[o.id];if(old?.att=='p'||old?.att=='t')return toast(o.name+' مسجل من قبل');
 if(!confirm(o.name+' من «'+g.name+'». تسجيلها حصة تعويضية مع «'+G().name+'»؟'))return;
-const ses=g.sessions[d]||(g.sessions[d]={exam:'',max:'',rec:{}});ses.rec[o.id]={...ses.rec[o.id],att:'p',makeup:G().name};save();if(!$('dlg').open)render();return toast('✔ تعويضية: '+o.name)}
-const r=recOf(st.id);if(r.att=='p'||r.att=='t')return toast(st.name+' مسجل من قبل');r.att='p';save();toast('✔ تم تسجيل حضور '+st.name);navigator.vibrate?.(120);if(!$('dlg').open){render();$('code')?.focus()}}
+const ses=g.sessions[d]||(g.sessions[d]={exam:'',max:'',rec:{}});ses.rec[o.id]={...ses.rec[o.id],att:isLate?'t':'p',makeup:G().name};stamp1(ses.rec[o.id],gt);save();if(!$('dlg').open)render();return toast((isLate?'⏰ متأخر - ':'✔ ')+'تعويضية: '+o.name)}
+const r=recOf(st.id);if(r.att=='p'||r.att=='t')return toast(st.name+' مسجل من قبل');r.att=isLate?'t':'p';stamp1(r,gt);save();toast(isLate?'⏰ تنبيه: '+st.name+' متأخر '+gt.late+' دقيقة':'✔ تم تسجيل حضور '+st.name);navigator.vibrate?.(120);if(!$('dlg').open){render();$('code')?.focus()}}
 function qrCard(id){codes();const st=find(id);modal(`<h2>كارت ${esc(st.name)}</h2><p style="text-align:center"><canvas id="qc" width="600" height="760" style="width:min(300px,100%)"></canvas></p><p class="row"><button class="pri" id="qd">تحميل صورة</button><button class="gold" id="qp">طباعة</button></p>`);
 const c=$('qc'),x=c.getContext('2d'),img=new Image();img.onload=()=>{x.fillStyle='#fff';x.fillRect(0,0,600,760);x.strokeStyle='#0b2257';x.lineWidth=14;x.strokeRect(7,7,586,746);x.direction='rtl';x.textAlign='center';x.fillStyle='#0b2257';
 x.font='700 40px Cairo,Tahoma';x.fillText('سلسلة الخيميائي',300,70);x.imageSmoothingEnabled=false;x.drawImage(img,80,100,440,440);x.font='700 38px Cairo,Tahoma';x.fillText(st.name,300,610,540);x.font='800 60px Cairo,Tahoma';x.fillText('كود '+st.code,300,700)};img.src=qrImg(id);
@@ -12576,12 +12597,12 @@ const items=db.groups.flatMap(g=>(g.slots||[]).map((x,i)=>({g,x,i}))).filter(o=>
 return `<div class="day${dt==today()?' now':''}"><h3>${name} <small>${dt.slice(5)}</small></h3>${items.map(({g,x,i})=>{const r=g.sessions[dt]?.rec||{},c=k=>g.students.filter(st=>k.includes(r[st.id]?.att)).length;
 return `<div class="slot"><b>${esc(g.name)}</b><div>⏰ ${time12(x.time)}</div>${x.place?`<div>📍 ${esc(x.place)}</div>`:''}<div><span class="tag ok">مسجل ${g.students.length}</span><span class="tag ok">حاضر ${c(['p','t'])}</span><span class="tag">غائب ${c(['a'])}</span></div><div class="row np"><button data-a="open" data-g="${esc(g.id)}" data-d="${dt}">فتح الحصة</button><button data-a="slot" data-g="${esc(g.id)}" data-i="${i}">تعديل</button></div></div>`}).join('')||'<small>لا توجد حصص</small>'}</div>`}).join('')}</div></div>`}
 function slotForm(d){const old=d.g?db.groups.find(g=>g.id==d.g):null,x=old?old.slots[+d.i]:{day:6,time:'16:00',place:''};
-modal(`<h2>${old?'تعديل ميعاد':'إضافة ميعاد'}</h2><div class="row"><label>المجموعة<select id="sg">${db.groups.map(g=>`<option value="${esc(g.id)}"${g.id==(old||G()).id?' selected':''}>${esc(g.name)}</option>`).join('')}${old?'':'<option value="">➕ مجموعة جديدة</option>'}</select></label><label>اسم المجموعة<input id="sn" value="${esc((old||G()).name)}"></label><label>اليوم<select id="sd">${DAYS.map(([n,t])=>`<option value="${n}"${n==x.day?' selected':''}>${t}</option>`).join('')}</select></label><label>الساعة<input id="st" type="time" value="${esc(x.time)}"></label><label>العنوان / المكان<input id="sp" value="${esc(x.place)}"></label></div><p class="row"><button class="pri" id="ss">حفظ</button>${old?'<button class="bad" id="sx">حذف الميعاد</button>':''}</p>`);
+modal(`<h2>${old?'تعديل ميعاد':'إضافة ميعاد'}</h2><p><small>الميعاد يتكرر أسبوعيًا. يمكنك تحديد يوم أو يومين.</small></p><div class="row"><label>المجموعة<select id="sg">${db.groups.map(g=>`<option value="${esc(g.id)}"${g.id==(old||G()).id?' selected':''}>${esc(g.name)}</option>`).join('')}${old?'':'<option value="">➕ مجموعة جديدة</option>'}</select></label><label>اسم المجموعة<input id="sn" value="${esc((old||G()).name)}"></label><label>اليوم<select id="sd">${DAYS.map(([n,t])=>`<option value="${n}"${n==x.day?' selected':''}>${t}</option>`).join('')}</select></label><label>الساعة<input id="st" type="time" value="${esc(x.time)}"></label>${old?'':`<label>اليوم الثاني (اختياري)<select id="sd2"><option value="">— لا يوجد —</option>${DAYS.map(([n,t])=>`<option value="${n}">${t}</option>`).join('')}</select></label><label>ساعة اليوم الثاني<input id="st2" type="time"></label>`}<label>العنوان / المكان<input id="sp" value="${esc(x.place)}"></label></div><p class="row"><button class="pri" id="ss">حفظ</button>${old?'<button class="bad" id="sx">حذف الميعاد</button>':''}</p>`);
 if(old)$('sg').disabled=true;
 $('sg').onchange=()=>$('sn').value=db.groups.find(g=>g.id==$('sg').value)?.name||'';
 $('ss').onclick=()=>{const name=$('sn').value.trim();if(!name||!$('st').value)return toast('اكتب اسم المجموعة والساعة');
 let g=old||db.groups.find(g=>g.id==$('sg').value);if(!g){g={id:uid(),name,students:[],sessions:{}};db.groups.push(g)}g.name=name;
-const v={day:+$('sd').value,time:$('st').value,place:$('sp').value.trim()};g.slots||(g.slots=[]);if(old)g.slots[+d.i]=v;else g.slots.push(v);
+const v={day:+$('sd').value,time:$('st').value,place:$('sp').value.trim()};g.slots||(g.slots=[]);if(old)g.slots[+d.i]=v;else{g.slots.push(v);if($('sd2').value!==''){const w={day:+$('sd2').value,time:$('st2').value||v.time,place:v.place};if(w.day!=v.day||w.time!=v.time)g.slots.push(w)}}
 db.cur=g.id;save();$('dlg').close();toast('تم حفظ الميعاد')};
 if(old)$('sx').onclick=()=>{if(confirm('حذف هذا الميعاد؟')){old.slots.splice(+d.i,1);save();$('dlg').close()}}}
 function setPhoto(st,file){const url=URL.createObjectURL(file),img=new Image();
@@ -12589,6 +12610,14 @@ img.onload=()=>{const c=document.createElement('canvas'),n=Math.min(img.width,im
 img.onerror=()=>toast('تعذر قراءة الصورة، جرّب صورة JPG');img.src=url}
 const CASES={o:'يتيم',m:'ظروف مالية',om:'يتيم + ظروف مالية'};
 const caseSel=s=>`<label>ملاحظات<select data-case="${esc(s.id)}"><option value="">— لا يوجد —</option>${Object.entries(CASES).map(([k,t])=>`<option value="${k}"${s.case==k?' selected':''}>${t}</option>`).join('')}</select></label>`;
+const dayName=d=>DAYS.find(x=>x[0]==new Date(d+'T12:00').getDay())[1];
+const missed=(st,m='')=>stats(st,m).list.filter(x=>x[2].hw=='n'||x[2].hw=='h');
+function hwBox(st){const l=missed(st),n=l.filter(x=>x[2].hw=='n').length,h=l.length-n;if(!l.length)return '<span class="tag ok">لا توجد واجبات ناقصة</span>';
+return `<details><summary><span class="tag">📚 لم يعمل ${n} واجب${h?' • ناقص '+h:''}</span></summary>${l.slice().reverse().map(([d,,r])=>`<div class="rank"><span class="grow">${dayName(d)} ${d}</span><span>${HW[r.hw]}</span></div>`).join('')}</details>`}
+function lateBox(st){const l=stats(st).list.filter(x=>x[2].att=='t');
+return `<h2>⏰ التأخير: ${l.length} مرة</h2>${l.slice().reverse().map(([d,,r])=>`<div class="rank"><span class="grow">${dayName(d)} ${d}</span><span>${r.at?'حضر '+time12(r.at)+(r.late?' (بعد '+r.late+' دقيقة)':''):'الوقت غير مسجل'}</span></div>`).join('')||'<span class="tag ok">لم يتأخر</span>'}`}
+function examBox(st){const l=stats(st).list.filter(x=>has(x[2].g));
+return `<h2>📝 درجات الامتحانات</h2>${l.slice().reverse().map(([d,ses,r])=>`<div class="rank"><span class="grow"><b>${esc(ses.exam||'امتحان')}</b><br><small>${dayName(d)} ${d}</small></span><span>${esc(r.g)}${ses.max?' / '+esc(ses.max):''}</span><button data-a="exName" data-id="${esc(st.id)}" data-d="${d}">✏️ الاسم</button></div>`).join('')||'<p>لا توجد درجات بعد</p>'}`}
 const tags=s=>`<div>${alerts(s).map(t=>`<span class="tag">${t}</span>`).join('')}</div>`;
 const phone=s=>s.phone?`<a class="num" target="_blank" rel="noopener" href="https://wa.me/${intl(s.phone)}">${esc(s.phone)}</a>`:'<small>بدون رقم</small>';
 const head=(s,extra='')=>`<div class="top">${avatar(s)}<div class="grow"><b>${esc(s.name)}</b> <small>#${+s.code}</small><br>${phone(s)}</div>${extra}</div>`;
@@ -12602,7 +12631,7 @@ const old=st.length&&(!db.lastBackup||Date.now()-db.lastBackup>3*864e5);
 return (old?`<div class="card np" style="border:2px solid var(--gold)"><b>💾 ${db.lastBackup?'مر أكثر من 3 أيام على آخر نسخة احتياطية':'لم تحفظ نسخة احتياطية بعد'}</b><p><button class="gold" data-a="backup">حفظ نسخة الآن</button></p></div>`:'')+week()+`<div class="stats">${stat(st.length,'طالب')}${stat(c('p')+c('t'),'حضور اليوم المختار')}${stat(c('a'),'غياب')}${stat(warn.length,'يحتاجون متابعة')}</div>
 <div class="card row"><button class="pri" data-a="go" data-v="sess">✅ تسجيل الحصة</button><button class="gold" data-a="scan">📷 حضور بالـ QR</button><button class="wa" data-a="absent">رسائل الغياب</button></div>
 <div class="card"><h2>⚠️ طلاب يحتاجون متابعة</h2>${warn.map(([s,a])=>`<div class="rank"><button data-a="profile" data-id="${s.id}">${esc(s.name)}</button><span class="grow">${a.map(t=>`<span class="tag">${t}</span>`).join('')}</span></div>`).join('')||'<span class="tag ok">لا توجد تنبيهات</span>'}</div>`},
-sess(){const s=sess();return `<div class="card row np"><label>كود الطالب (اكتبه أو امسحه بالقارئ ثم Enter)<input id="code" autocomplete="off" inputmode="numeric" enterkeyhint="done" placeholder="مثال: 1001"></label><button class="pri" data-a="byCode">تسجيل حضور</button></div><div class="card row"><label>اسم الامتحان (إن وجد)<input id="exam" value="${esc(s.exam)}"></label><label>الدرجة النهائية<input id="max" type="number" min="1" value="${esc(s.max)}"></label><button data-a="allP">الكل حاضر</button><button class="bad" data-a="closeSess">🔒 قفل الحصة</button><button data-a="allHW">📚 الكل عمل الواجب</button><button class="gold" data-a="scan">📷 QR</button></div>
+sess(){const s=sess();return `<div class="card row np"><label>كود الطالب (اكتبه أو امسحه بالقارئ ثم Enter)<input id="code" autocomplete="off" inputmode="numeric" enterkeyhint="done" placeholder="مثال: 1001"></label><button class="pri" data-a="byCode">تسجيل حضور</button></div><div class="card row"><label>اسم الامتحان (إن وجد)<input id="exam" value="${esc(s.exam)}"></label><label>الدرجة النهائية<input id="max" type="number" min="1" value="${esc(s.max)}"></label><button data-a="allP">الكل حاضر</button>${s.closed?'<span class="tag">🔒 الحصة مقفولة</span><button data-a="reopen">🔓 إعادة فتح</button><button class="wa" data-a="absent">رسائل الغياب</button>':'<button class="bad" data-a="closeSess">🔒 قفل الحصة</button>'}<button data-a="allHW">📚 الكل عمل الواجب</button><button class="gold" data-a="scan">📷 QR</button></div>
 <details class="card np"><summary>📥 إدخال درجات الامتحان دفعة واحدة</summary><textarea id="grades" rows="5" placeholder="كل سطر: كود الطالب ثم الدرجة&#10;1001 18"></textarea><button data-a="importG">إدخال الدرجات</button></details><div class="grid">${list(G().students.map(x=>{const r=s.rec[x.id]||{};return `<div class="st">${head(x)}${tags(x)}${r.makeup?`<span class="tag ok">تعويضية في ${esc(r.makeup)}</span>`:''}${seg(x,'att','الحضور',ATT,r)}${seg(x,'hw','الواجب',HW,r)}<input data-g="${x.id}" type="number" inputmode="decimal" min="0" step="0.5" placeholder="درجة الامتحان" value="${esc(r.g)}"></div>`}).join(''))}</div>`},
 studs(){return `<div class="card"><h2>إضافة طالب</h2><div class="row"><label>اسم الطالب<input id="nm"></label><label>رقم ولي الأمر<input id="ph" type="tel"></label><button class="pri" data-a="add">+ إضافة</button></div>
 <details><summary>إضافة قائمة كاملة</summary><textarea id="bulk" rows="5" placeholder="كل طالب في سطر: الاسم ، الرقم"></textarea><button data-a="bulk">إضافة القائمة</button></details></div>
@@ -12633,7 +12662,7 @@ if(has(r.g)&&!r.max&&(t.max!==ses.max||t.exam!==ses.exam)){r.max=ses.max;r.exam=
 const map={};Object.entries(st.books||{}).forEach(([id,v])=>{const name=books(from).find(b=>b.id==id)?.name;let b=books(to).find(b=>b.name==name);if(!b){b={id:uid(),name};books(to).push(b)}map[b.id]=v});st.books=map;
 from.students=from.students.filter(x=>x!=st);to.students.push(st)}
 const scopeSel=()=>`<label>الفترة<select id="scope"><option value="m">الشهر المختار</option><option value="all"${scope=='all'?' selected':''}>كل الحصص</option></select></label>`;
-function studentCards(){return list(G().students.filter(match).map(x=>`<div class="st">${head(x,`<button class="pri" data-a="profile" data-id="${x.id}">الملف</button>`)}${caseSel(x)}<div>${alerts(x).map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`).join(''))}
+function studentCards(){return list(G().students.filter(match).map(x=>`<div class="st">${head(x,`<button class="pri" data-a="profile" data-id="${x.id}">الملف</button>`)}${caseSel(x)}${hwBox(x)}<div>${alerts(x).map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`).join(''))}
 function codes(){const all=db.groups.flatMap(g=>g.students);let n=Math.max(db.seq||1000,...all.map(s=>+s.code||0)),changed=false;const used=new Set();
 all.forEach(s=>{if(!s.code||used.has(s.code)){s.code=++n;changed=true}used.add(s.code)});if(changed||db.seq!=n){db.seq=n;store()}}
 function render(){if(!G())return;migrate();codes();if(!snap)snap=JSON.stringify(db);$('grp').innerHTML=db.groups.map(x=>`<option value="${x.id}"${x.id==G().id?' selected':''}>${esc(x.name)}</option>`).join('');
@@ -12648,20 +12677,23 @@ go(d){tab=d.v;render();scrollTo(0,0)},
 mark(d){const r=recOf(d.id),v=r[d.f]==d.v?'':d.v,name=find(d.id).name;
 if(d.f=='hw'&&v&&r.att=='a'&&!confirm('⚠️ تحذير: '+name+' مسجل غائب في هذه الحصة. هل تريد تسجيل الواجب رغم ذلك؟'))return;
 if(d.f=='att'&&v=='a'&&r.hw){if(confirm('⚠️ تحذير: '+name+' له واجب مسجل في هذه الحصة.\nموافق = مسح الواجب\nإلغاء = إبقاؤه'))r.hw=''}
-r[d.f]=v;save();render()},
+r[d.f]=v;if(d.f=='att'){delete r.at;delete r.late;if((v=='p'||v=='t')&&date()==today()){const gt=gate();if(!gt.err)stamp1(r,gt)}}save();render()},
+exName(d){const ses=G().sessions[d.d],own=ses.rec[d.id],t=own?.max?own:ses,n=prompt('اسم امتحان يوم '+d.d,t.exam||'');if(n===null)return;t.exam=n.trim();save();profile(d.id)},
 book(d){const b=bookOf(find(d.id));b[d.f]=b[d.f]==d.v?'':d.v;if(d.f=='paid'){if(b.paid=='y')b.date=today();else delete b.date}save();render()},
 addBook(){const n=prompt('اسم الملزمة الجديدة');if(!n)return;const id=uid();books().push({id,name:n.trim()});bookId=id;save();render()},
 renBook(){const n=prompt('الاسم الجديد',curBook().name);if(n){curBook().name=n.trim();save();render()}},
 receipt(d){const st=find(d.id),paid=+st.fees?.[month()]||0,lines=[];if(paid)lines.push(`مصروفات شهر ${month()}: ${paid} جنيه${due(st)?' (المتبقي '+due(st)+')':''}`);
 books().forEach(b=>{const x=st.books?.[b.id];if(x?.paid=='y')lines.push(`${b.name}: تم الدفع${+x.amount?' '+x.amount+' جنيه':''}`)});
 if(!lines.length)return toast('لا يوجد دفع مسجل لهذا الطالب');send([st],s=>hello(s)+`إيصال استلام بتاريخ ${today()}\n${lines.join('\n')}\nشكرًا لكم.`+sign())},
-closeSess(){const r=sess().rec,left=G().students.filter(x=>!r[x.id]?.att);if(!G().students.length)return toast('لا يوجد طلاب');
-if(left.length){if(!confirm('قفل الحصة: سيتم تسجيل '+left.length+' طالب «غائب». هل أنت متأكد؟'))return;left.forEach(x=>{const r=recOf(x.id);r.att='a'});save();render()}
+closeSess(){if(!G().students.length)return toast('لا يوجد طلاب');const r=sess().rec,left=G().students.filter(x=>!r[x.id]?.att);if(!G().students.length)return toast('لا يوجد طلاب');
+if(left.length){if(!confirm('قفل الحصة: سيتم تسجيل '+left.length+' طالب «غائب». هل أنت متأكد؟'))return;left.forEach(x=>{const r=recOf(x.id);r.att='a'})}
+const ses=edit();ses.closed=true;delete ses.reopened;save();render();
 if(G().students.some(x=>sess().rec[x.id]?.att=='a'))ACT.absent();else toast('لا يوجد غائبون')},
 move(d){const to=db.groups.find(g=>g.id==$('mv').value),st=find(d.id);if(!to)return toast('اختر المجموعة');if(!confirm('نقل '+st.name+' إلى «'+to.name+'»؟'))return;moveStudent(st,G(),to);save();$('dlg').close();toast('تم النقل')},
 importG(){const s=edit();if(!+s.max)return toast('اكتب الدرجة النهائية للامتحان أولاً');let ok=0;const bad=[];
 $('grades').value.split('\n').filter(l=>l.trim()).forEach(l=>{const m=latin(l).trim().match(/^(\d+)[\s,،:;=-]+(\d+(?:\.\d+)?)$/),st=m&&G().students.find(x=>x.code==m[1]);if(!st||+m[2]>+s.max)return bad.push(l);recOf(st.id).g=m[2];ok++});
 if(ok)save();render();if(bad.length){$('grades').value=bad.join('\n');$('grades').closest('details').open=true}toast('تم إدخال '+ok+(bad.length?'، وتعذر '+bad.length+' سطر':''))},
+reopen(){const ses=edit();delete ses.closed;ses.reopened=true;save();render();toast('تم فتح الحصة، اقفلها يدويًا بعد الانتهاء')},
 undo,
 bookMsg(){send(G().students.filter(s=>bk(s).paid=='n'&&+s.disc!=100),s=>hello(s)+`نذكر سيادتكم بأن ثمن ${curBook().name}${+bk(s).amount?' ('+bk(s).amount+' جنيه)':''} لم يتم دفعه بعد. شكرًا لتعاونكم.`+sign())},
 allHW(){if(!G().students.length)return toast('لا يوجد طلاب');let skip=0;G().students.forEach(x=>{const r=recOf(x.id);if(r.att=='a')skip++;else r.hw='y'});save();render();toast(skip?'تم، مع استثناء الغائبين ('+skip+')':'تم تسجيل الواجب للكل')},
@@ -12759,5 +12791,6 @@ return zip([['[Content_Types].xml',`<Types xmlns="http://schemas.openxmlformats.
 $('date').value=today();$('month').value=today().slice(0,7);render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>toast('✔ الشيت جاهز للعمل بدون إنترنت')).catch(()=>{});navigator.storage?.persist?.()}
 if(broken)toast('⚠️ تعذر قراءة البيانات المحفوظة، استرجع نسخة احتياطية');
+autoClose();setInterval(autoClose,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoClose()});
 if(db.pin){$('lock').hidden=false;const go=()=>{if(hash(latin($('pinIn').value))==db.pin)$('lock').hidden=true;else toast('كلمة السر غير صحيحة')};$('pinOk').onclick=go;$('pinIn').onkeydown=e=>{if(e.key=='Enter')go()}}
 </script></body></html>
