@@ -1,13 +1,32 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b2257"><meta name="referrer" content="no-referrer">
-<link rel="manifest" href="parent.webmanifest"><title>متابعة ولي الأمر - الخيميائي</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Cairo,'Segoe UI',Tahoma,sans-serif;background:#eef2fb;color:#14213d}
-header{background:linear-gradient(135deg,#0b2257,#1d4ed8);color:#fff;text-align:center;padding:18px;border-bottom:5px solid #ffc528}header h1{margin:0;color:#ffc528;font-size:21px}
-main{max-width:640px;margin:auto;padding:12px}.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 5px 18px #0b225714;overflow-wrap:anywhere}h2{font-size:17px;margin:0 0 8px}
-input[type=text]{width:100%;font:inherit;font-size:18px;text-align:center;padding:12px;border:1.5px solid #d5ddf0;border-radius:12px;direction:ltr}
-button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;min-height:44px;background:#e6ecfb;color:#0b2257;cursor:pointer;margin:6px 0 0 4px}.pri{background:#1d4ed8;color:#fff}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stats div{background:#fff;border-radius:14px;padding:8px;text-align:center;border-bottom:4px solid #ffc528}.stats b{display:block;font-size:22px}
-.r{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #e3e8f4;padding:8px 0}video{width:100%;border-radius:12px}[hidden]{display:none!important}#msg{font-weight:700;color:#b45309}
-</style></head><body><header><h1>سلسلة الخيميائي</h1><div>متابعة ولي الأمر • أ/ محمد عادل</div></header>
+<link rel="manifest" href="parent.webmanifest"><title>متابعة ولي الأمر - الخيميائي</title><script>(function(){
+const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},st=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const root=document.documentElement;
+function theme(){const t=g('alch_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');root.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t=='dark'?'#0a1330':'#0b2257';const b=document.getElementById('thm');if(b)b.textContent=t=='dark'?'☀️':'🌙'}
+let ctx=null;
+const S=window.sfx={on:g('alch_sound')!='off',
+ok(){try{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;ctx=new A()}if(ctx.state=='suspended')ctx.resume();return ctx.state=='running'}catch(e){return false}},
+tone(f,t,d,v){const o=ctx.createOscillator(),a=ctx.createGain(),n=ctx.currentTime+t;o.type='sine';o.frequency.value=f;a.gain.setValueAtTime(0.0001,n);a.gain.exponentialRampToValueAtTime(v,n+.01);a.gain.exponentialRampToValueAtTime(0.0001,n+d);o.connect(a);a.connect(ctx.destination);o.start(n);o.stop(n+d+.02)},
+tick(){if(!S.on||!S.ok())return;S.tone(720,0,.07,.03);S.tone(960,.035,.07,.022)},
+ring(){if(!S.on)return true;if(!S.ok())return false;for(let i=0;i<3;i++){S.tone(988,i*1.1,.22,.2);S.tone(1319,i*1.1+.25,.22,.2);S.tone(988,i*1.1+.5,.22,.2)}return true}};
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,.btn,summary'))S.tick()},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#thm,#snd');if(!b)return;if(b.id=='thm'){st('alch_theme',root.dataset.theme=='dark'?'light':'dark');theme()}else{S.on=!S.on;st('alch_sound',S.on?'on':'off');b.textContent=S.on?'🔊':'🔇';if(S.on)S.tick()}});
+let prev;addEventListener('beforeprint',()=>{prev=root.dataset.theme;root.dataset.theme='light'});addEventListener('afterprint',()=>{if(prev)root.dataset.theme=prev});
+theme();document.addEventListener('DOMContentLoaded',()=>{theme();const b=document.getElementById('snd');if(b)b.textContent=S.on?'🔊':'🔇'});
+})();
+</script><style>
+:root{--bg:#eef2fb;--card:#fff;--ink:#14213d;--mut:#6b7794;--line:#e3e8f4;--soft:#e6ecfb;--navy:#0b2257;--gold:#ffc528;--sh:0 5px 18px #0b225714}
+:root[data-theme=dark]{--bg:#0b1330;--card:#152046;--ink:#e8edfb;--mut:#9aa7c9;--line:#26345f;--soft:#24336a;--navy:#cfe0ff;--sh:0 5px 18px #0006;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:Cairo,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#0b2257,#1d4ed8);color:#fff;padding:16px;border-bottom:5px solid var(--gold);display:flex;align-items:center;gap:10px}header .t{flex:1;text-align:center}header h1{margin:0;color:var(--gold);font-size:21px}
+.tools{display:flex;gap:6px}.tools button{width:38px;height:38px;min-height:0;padding:0;margin:0;border-radius:50%;background:#ffffff2b;color:#fff;font-size:17px}
+main{max-width:640px;margin:auto;padding:12px}.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--sh);overflow-wrap:anywhere;animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(12px)}}h2{font-size:17px;margin:0 0 8px}
+input[type=text]{width:100%;font:inherit;font-size:18px;text-align:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;direction:ltr;background:var(--bg);color:var(--ink)}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;min-height:44px;background:var(--soft);color:var(--navy);cursor:pointer;margin:6px 0 0 4px;transition:transform .12s}button:active,.btn:active{transform:scale(.95)}.pri{background:linear-gradient(135deg,#2b63d9,#1d4ed8);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stats div{background:var(--card);border-radius:14px;padding:8px;text-align:center;border-bottom:4px solid var(--gold);box-shadow:var(--sh)}.stats b{display:block;font-size:22px}
+.r{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}video{width:100%;border-radius:12px}[hidden]{display:none!important}#msg{font-weight:700;color:#b45309}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><header><div class="tools"><button id="thm">🌙</button><button id="snd">🔊</button></div><div class="t"><h1>سلسلة الخيميائي</h1><div>متابعة ولي الأمر • أ/ محمد عادل</div></div><div style="width:82px"></div></header>
 <main><div class="card" id="enter"><h2>اكتب الكود السري للطالب</h2><input type="text" id="key" placeholder="XXXX-XXXX-XXXX" autocomplete="off"><button class="pri" id="go">عرض البيانات</button><button id="cam">📷 مسح الكارت</button><label class="btn">🖼️ من صورة<input type="file" id="shot" accept="image/*" hidden></label><video id="vid" playsinline muted hidden></video><div id="saved"></div></div>
 <p id="msg"></p><div id="data"></div></main>
 <script>(function webpackUniversalModuleDefinition(root, factory) {

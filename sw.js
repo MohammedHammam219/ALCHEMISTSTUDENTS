@@ -1,4 +1,4 @@
-const CACHE='alchemist-v4',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','parent.html','student.html','student.webmanifest','parent.webmanifest','https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
+const CACHE='alchemist-v5',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','parent.html','student.html','student.webmanifest','parent.webmanifest','https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 /* الشبكة أولاً حتى تصل التحديثات، والنسخة المحفوظة عند انقطاع النت */
